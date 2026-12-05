@@ -61,6 +61,24 @@ namespace CampusConnect.API.Controllers
             return Ok(existingEvent);
         }
 
+
+        // DELETE: api/events/1
+        [HttpDelete("{id}")]
+        public IActionResult DeleteEvent(int id)
+        {
+            var eventItem = events.FirstOrDefault(e => e.Id == id);
+
+            if (eventItem == null)
+            {
+                return NotFound("Event not found.");
+            }
+
+            events.Remove(eventItem);
+
+            return Ok("Event deleted successfully.");
+        }
+
+
         // POST: api/events
         [HttpPost]
         public IActionResult AddEvent(Event newEvent)
