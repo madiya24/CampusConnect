@@ -33,6 +33,34 @@ namespace CampusConnect.API.Controllers
 
             return Ok(eventItem);
         }
+
+
+        // PUT: api/events/1
+        [HttpPut("{id}")]
+        public IActionResult UpdateEvent(int id, Event updatedEvent)
+        {
+            var existingEvent = events.FirstOrDefault(e => e.Id == id);
+
+            if (existingEvent == null)
+            {
+                return NotFound("Event not found.");
+            }
+
+            existingEvent.Title = updatedEvent.Title;
+            existingEvent.Description = updatedEvent.Description;
+            existingEvent.Date = updatedEvent.Date;
+            existingEvent.StartTime = updatedEvent.StartTime;
+            existingEvent.EndTime = updatedEvent.EndTime;
+            existingEvent.Location = updatedEvent.Location;
+            existingEvent.Category = updatedEvent.Category;
+            existingEvent.ImageUrl = updatedEvent.ImageUrl;
+            existingEvent.Details = updatedEvent.Details;
+            existingEvent.WhatToExpect = updatedEvent.WhatToExpect;
+            existingEvent.Reminder = updatedEvent.Reminder;
+
+            return Ok(existingEvent);
+        }
+
         // POST: api/events
         [HttpPost]
         public IActionResult AddEvent(Event newEvent)
