@@ -13,12 +13,23 @@ namespace CampusConnect.API.Controllers
 
         private static int nextId = 1;
 
-        // GET: api/events
-        [HttpGet]
-        public IActionResult GetEvents()
+    [HttpGet]
+    public IActionResult GetEvents([FromQuery] string? category)
+    {
+        if (string.IsNullOrWhiteSpace(category))
         {
             return Ok(events);
         }
+
+        var filteredEvents = events
+            .Where(e => e.Category.Equals(
+                category,
+                StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        return Ok(filteredEvents);
+}
+
 
         // GET: api/events/1
         [HttpGet("{id}")]
