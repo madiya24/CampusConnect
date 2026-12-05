@@ -20,6 +20,19 @@ namespace CampusConnect.API.Controllers
             return Ok(events);
         }
 
+        // GET: api/events/1
+        [HttpGet("{id}")]
+        public IActionResult GetEventById(int id)
+        {
+            var eventItem = events.FirstOrDefault(e => e.Id == id);
+
+            if (eventItem == null)
+            {
+                return NotFound("Event not found.");
+            }
+
+            return Ok(eventItem);
+        }
         // POST: api/events
         [HttpPost]
         public IActionResult AddEvent(Event newEvent)
