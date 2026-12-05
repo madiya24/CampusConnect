@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 
@@ -7,6 +7,33 @@ function Events() {
 
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [selectedEvent, setSelectedEvent] = useState(null)
+  const [events, setEvents] = useState([])
+    const filteredEvents = events.filter((event) => {
+    return (
+      selectedCategory === 'all' ||
+      event.category.toLowerCase() === selectedCategory
+    )
+  })
+  useEffect(() => {
+  const fetchEvents = async () => {
+    try {
+      const response = await fetch('http://localhost:5149/api/Events')
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch events')
+      }
+
+      const data = await response.json()
+
+      setEvents(data)
+
+    } catch (error) {
+      console.error('Error fetching events:', error)
+    }
+  }
+
+  fetchEvents()
+}, [])
 
 
   // Refs for each event detail
@@ -233,323 +260,66 @@ function Events() {
 
 
 
-        {/* Events */}
-        <div className="events-grid">
+            {/* Events */}
+    <div className="events-grid">
 
+      {filteredEvents.map((event) => (
 
-          {/* Event 1 - Career */}
-          {(
-            selectedCategory === 'all' ||
-            selectedCategory === 'career'
-          ) && (
+        <div className="event-card" key={event.id}>
 
-            <div className="event-card">
+          <div className="event-image">
 
+            <img
+              src={event.imageUrl || '/events.png'}
+              alt={event.title}
+            />
 
-              <div className="event-image">
+          </div>
 
+          <div className="event-content">
 
-                <img
-                  src="/events.png"
-                  alt="Career Fair"
-                />
+            <span className="event-category">
+              {event.category.toUpperCase()}
+            </span>
 
+            <h3>
+              {event.title}
+            </h3>
 
-              </div>
+            <p>
+              {event.description}
+            </p>
 
+            <div className="event-info">
 
-              <div className="event-content">
+              <span>
+                📅 {new Date(event.date).toLocaleDateString()}
+              </span>
 
+              <span>
+                🕐 {event.startTime} – {event.endTime}
+              </span>
 
-                <span className="event-category">
-                  CAREER
-                </span>
-
-
-                <h3>
-                  Career & Internship Fair
-                </h3>
-
-
-                <p>
-                  Meet companies, discover internship opportunities
-                  and learn more about careers in your field.
-                </p>
-
-
-                <div className="event-info">
-
-
-                  <span>
-                    📅 15 August 2026
-                  </span>
-
-
-                  <span>
-                    🕐 10:00 AM – 3:00 PM
-                  </span>
-
-
-                  <span>
-                    📍 Main Campus Hall
-                  </span>
-
-
-                </div>
-
-
-                <button
-                  className="event-button"
-                  onClick={() => showEventDetails('career')}
-                >
-                  View Details →
-                </button>
-
-
-              </div>
-
+              <span>
+                📍 {event.location}
+              </span>
 
             </div>
 
-          )}
-
-
-
-          {/* Event 2 - Academic */}
-          {(
-            selectedCategory === 'all' ||
-            selectedCategory === 'academic'
-          ) && (
-
-            <div className="event-card">
-
-
-              <div className="event-image">
-
-
-                <img
-                  src="/events.png"
-                  alt="Coding Workshop"
-                />
-
-
-              </div>
-
-
-              <div className="event-content">
-
-
-                <span className="event-category">
-                  ACADEMIC
-                </span>
-
-
-                <h3>
-                  Coding Workshop
-                </h3>
-
-
-                <p>
-                  Improve your programming skills through a practical
-                  coding workshop led by experienced students and tutors.
-                </p>
-
-
-                <div className="event-info">
-
-
-                  <span>
-                    📅 20 August 2026
-                  </span>
-
-
-                  <span>
-                    🕐 2:00 PM – 4:00 PM
-                  </span>
-
-
-                  <span>
-                    📍 Computer Lab 2
-                  </span>
-
-
-                </div>
-
-
-                <button
-                  className="event-button"
-                  onClick={() => showEventDetails('academic')}
-                >
-                  View Details →
-                </button>
-
-
-              </div>
-
-
-            </div>
-
-          )}
-
-
-
-          {/* Event 3 - Social */}
-          {(
-            selectedCategory === 'all' ||
-            selectedCategory === 'social'
-          ) && (
-
-            <div className="event-card">
-
-
-              <div className="event-image">
-
-
-                <img
-                  src="/events.png"
-                  alt="Student Social Night"
-                />
-
-
-              </div>
-
-
-              <div className="event-content">
-
-
-                <span className="event-category">
-                  SOCIAL
-                </span>
-
-
-                <h3>
-                  Student Social Night
-                </h3>
-
-
-                <p>
-                  Meet new people, make friends and enjoy an evening
-                  filled with music, games and entertainment.
-                </p>
-
-
-                <div className="event-info">
-
-
-                  <span>
-                    📅 22 August 2026
-                  </span>
-
-
-                  <span>
-                    🕐 6:00 PM – 10:00 PM
-                  </span>
-
-
-                  <span>
-                    📍 Student Centre
-                  </span>
-
-
-                </div>
-
-
-                <button
-                  className="event-button"
-                  onClick={() => showEventDetails('social')}
-                >
-                  View Details →
-                </button>
-
-
-              </div>
-
-
-            </div>
-
-          )}
-
-
-
-          {/* Event 4 - Sports */}
-          {(
-            selectedCategory === 'all' ||
-            selectedCategory === 'sports'
-          ) && (
-
-            <div className="event-card">
-
-
-              <div className="event-image">
-
-
-                <img
-                  src="/events.png"
-                  alt="Sports Day"
-                />
-
-
-              </div>
-
-
-              <div className="event-content">
-
-
-                <span className="event-category">
-                  SPORTS
-                </span>
-
-
-                <h3>
-                  Campus Sports Day
-                </h3>
-
-
-                <p>
-                  Take part in different sporting activities and
-                  represent your faculty in a fun campus competition.
-                </p>
-
-
-                <div className="event-info">
-
-
-                  <span>
-                    📅 28 August 2026
-                  </span>
-
-
-                  <span>
-                    🕐 9:00 AM – 4:00 PM
-                  </span>
-
-
-                  <span>
-                    📍 University Sports Grounds
-                  </span>
-
-
-                </div>
-
-
-                <button
-                  className="event-button"
-                  onClick={() => showEventDetails('sports')}
-                >
-                  View Details →
-                </button>
-
-
-              </div>
-
-
-            </div>
-
-          )}
-
+            <button
+              className="event-button"
+              onClick={() => setSelectedEvent(event)}
+            >
+              View Details →
+            </button>
+
+          </div>
 
         </div>
 
+      ))}
+
+    </div>
 
 
         {/* =====================================================
