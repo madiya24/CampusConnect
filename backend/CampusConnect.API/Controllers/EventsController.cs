@@ -13,37 +13,38 @@ namespace CampusConnect.API.Controllers
 
         private static int nextId = 1;
 
-    [HttpGet]
-    public IActionResult GetEvents([FromQuery] string? category)
-    {
-        if (string.IsNullOrWhiteSpace(category))
+  
+
+
+       
+        [HttpGet]
+        public IActionResult GetEvents(
+            [FromQuery] string? category,
+            [FromQuery] string? search)
         {
-            return Ok(events);
-        }
+            var filteredEvents = events.AsEnumerable();
 
-        var filteredEvents = events
-            .Where(e => e.Category.Equals(
-                category,
-                StringComparison.OrdinalIgnoreCase))
-            .ToList();
-
-        return Ok(filteredEvents);
-}
-
-
-        // GET: api/events/1
-        [HttpGet("{id}")]
-        public IActionResult GetEventById(int id)
-        {
-            var eventItem = events.FirstOrDefault(e => e.Id == id);
-
-            if (eventItem == null)
+            // Filter by category
+            if (!string.IsNullOrWhiteSpace(category))
             {
-                return NotFound("Event not found.");
+                filteredEvents = filteredEvents.Where(e =>
+                    e.Category.Equals(
+                        category,
+                        StringComparison.OrdinalIgnoreCase));
             }
 
-            return Ok(eventItem);
+            // Search by event title
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                filteredEvents = filteredEvents.Where(e =>
+                    e.Title.Contains(
+                        search,
+                        StringComparison.OrdinalIgnoreCase));
+            }
+
+            return Ok(filteredEvents.ToList());
         }
+
 
 
         // PUT: api/events/1
