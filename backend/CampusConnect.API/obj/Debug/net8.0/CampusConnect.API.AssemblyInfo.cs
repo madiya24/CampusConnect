@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("CampusConnect.API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2637293b4877dbd1e7893154a9b10c2f4f932581")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d9544cf4f33ae838dd9452a4d5befdf41f3628c0")]
 [assembly: System.Reflection.AssemblyProductAttribute("CampusConnect.API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("CampusConnect.API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
