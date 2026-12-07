@@ -7,15 +7,22 @@ function Events() {
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [selectedEvent, setSelectedEvent] = useState(null)
   const [events, setEvents] = useState([])
+  const [searchTerm, setSearchTerm] = useState('')
 
   const eventDetailsRef = useRef(null)
 
-  // Filter events by category
+  // Filter events by category and search term
   const filteredEvents = events.filter((event) => {
-    return (
+
+    const matchesCategory =
       selectedCategory === 'all' ||
       event.category.toLowerCase() === selectedCategory
-    )
+
+    const matchesSearch =
+      event.title.toLowerCase().includes(searchTerm.toLowerCase())
+
+    return matchesCategory && matchesSearch
+
   })
 
   // Fetch events from the backend API
@@ -127,6 +134,18 @@ function Events() {
         </p>
 
       </section>
+
+      {/* Event Search */}
+      <div className="event-search">
+
+        <input
+          type="text"
+          placeholder="Search events by title..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+
+      </div>
 
       {/* Event Categories */}
       <section className="events-section">
