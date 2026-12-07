@@ -17,6 +17,7 @@ import Programming from './Programming'
  import InformationSystemsPaper1 from './InformationSystemsPaper1'
 import InformationSystemsPaper2 from './InformationSystemsPaper2'
 import './App.css'
+import AddEvent from './AddEvent'
 
 function App() {
   return (
@@ -25,6 +26,7 @@ function App() {
         <Route path="/" element={<Home />} />
           <Route path="/features" element={<Features />} />
           <Route path="/events" element={<Events />} />
+          <Route path="/add-event" element={<AddEvent />} />
           <Route path="/announcements" element={<Announcements />} />
           <Route path="/resources" element={<Resources />} />
           <Route path="/community" element={<Community />} />
@@ -93,16 +95,29 @@ function Home() {
         />
 
         <div className="nav-links">
-          <a href="#home">Home</a>
-          <Link to="/features" className="feature-link">Features</Link>
-          <a href="#about">About</a>
-          <button
-              className="login-button"
-              onClick={() => setShowLogin(true)}
-            >
-              Login
-          </button>
-        </div>
+        <a href="#home">Home</a>
+
+        <Link to="/features" className="feature-link">
+          Features
+        </Link>
+
+        <Link to="/events" className="feature-link">
+          Events
+        </Link>
+
+        <Link to="/add-event" className="feature-link">
+          Add Event
+        </Link>
+
+        <a href="#about">About</a>
+
+        <button
+          className="login-button"
+          onClick={() => setShowLogin(true)}
+        >
+          Login
+        </button>
+      </div>
 
       </nav>
 
