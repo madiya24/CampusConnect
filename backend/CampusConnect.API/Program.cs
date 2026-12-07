@@ -1,4 +1,10 @@
+using Microsoft.EntityFrameworkCore;
+using CampusConnect.API.Data;
+
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddDbContext<CampusConnectDbContext>(options =>
+    options.UseSqlite("Data Source=CampusConnect.db"));
+    
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowCampusConnectFrontend", policy =>

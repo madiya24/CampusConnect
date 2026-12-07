@@ -1,6 +1,8 @@
 
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using CampusConnect.API.Models;
+using CampusConnect.API.Data;
 
 namespace CampusConnect.API.Controllers
 {
@@ -8,50 +10,78 @@ namespace CampusConnect.API.Controllers
     [Route("api/[controller]")]
     public class EventsController : ControllerBase
     {
-        // Temporary storage for events
-        private static readonly List<Event> events = new();
+        private readonly CampusConnectDbContext _context;
 
-        private static int nextId = 1;
+        // Constructor: inject the database context
+        public EventsController(CampusConnectDbContext context)
+        {
+            _context = context;
+        }
 
-  
-
-
-       
+        // GET: api/events
+        // GET: api/events?category=Career
+        // GET: api/events?search=Internship
         [HttpGet]
-        public IActionResult GetEvents(
+        public async Task<IActionResult> GetEvents(
             [FromQuery] string? category,
             [FromQuery] string? search)
         {
-            var filteredEvents = events.AsEnumerable();
+            var query = _context.Events.AsQueryable();
 
             // Filter by category
             if (!string.IsNullOrWhiteSpace(category))
             {
-                filteredEvents = filteredEvents.Where(e =>
-                    e.Category.Equals(
-                        category,
-                        StringComparison.OrdinalIgnoreCase));
+                query = query.Where(e =>
+                    e.Category.ToLower() == category.ToLower());
             }
 
             // Search by event title
             if (!string.IsNullOrWhiteSpace(search))
             {
-                filteredEvents = filteredEvents.Where(e =>
-                    e.Title.Contains(
-                        search,
-                        StringComparison.OrdinalIgnoreCase));
+                query = query.Where(e =>
+                    e.Title.ToLower().Contains(search.ToLower()));
             }
 
-            return Ok(filteredEvents.ToList());
+            var events = await query.ToListAsync();
+
+            return Ok(events);
         }
 
+        // GET: api/events/1
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetEventById(int id)
+        {
+            var eventItem = await _context.Events.FindAsync(id);
 
+            if (eventItem == null)
+            {
+                return NotFound("Event not found.");
+            }
+
+            return Ok(eventItem);
+        }
+
+        // POST: api/events
+        [HttpPost]
+        public async Task<IActionResult> AddEvent(Event newEvent)
+        {
+            _context.Events.Add(newEvent);
+
+            await _context.SaveChangesAsync();
+
+            return CreatedAtAction(
+                nameof(GetEventById),
+                new { id = newEvent.Id },
+                newEvent);
+        }
 
         // PUT: api/events/1
         [HttpPut("{id}")]
-        public IActionResult UpdateEvent(int id, Event updatedEvent)
+        public async Task<IActionResult> UpdateEvent(
+            int id,
+            Event updatedEvent)
         {
-            var existingEvent = events.FirstOrDefault(e => e.Id == id);
+            var existingEvent = await _context.Events.FindAsync(id);
 
             if (existingEvent == null)
             {
@@ -70,36 +100,27 @@ namespace CampusConnect.API.Controllers
             existingEvent.WhatToExpect = updatedEvent.WhatToExpect;
             existingEvent.Reminder = updatedEvent.Reminder;
 
+            await _context.SaveChangesAsync();
+
             return Ok(existingEvent);
         }
 
-
         // DELETE: api/events/1
         [HttpDelete("{id}")]
-        public IActionResult DeleteEvent(int id)
+        public async Task<IActionResult> DeleteEvent(int id)
         {
-            var eventItem = events.FirstOrDefault(e => e.Id == id);
+            var eventItem = await _context.Events.FindAsync(id);
 
             if (eventItem == null)
             {
                 return NotFound("Event not found.");
             }
 
-            events.Remove(eventItem);
+            _context.Events.Remove(eventItem);
+
+            await _context.SaveChangesAsync();
 
             return Ok("Event deleted successfully.");
-        }
-
-
-        // POST: api/events
-        [HttpPost]
-        public IActionResult AddEvent(Event newEvent)
-        {
-            newEvent.Id = nextId++;
-
-            events.Add(newEvent);
-
-            return Created($"/api/events/{newEvent.Id}", newEvent);
         }
     }
 }
