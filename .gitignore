@@ -1,0 +1,10 @@
+# SQLite temporary files
+*.db-shm
+*.db-wal
+
+# .NET build files
+**/bin/
+**/obj/
+
+# macOS
+.DS_Store
