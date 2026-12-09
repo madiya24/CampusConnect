@@ -1,10 +1,11 @@
 
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using CampusConnect.API.Models;
 
 namespace CampusConnect.API.Data
 {
-    public class CampusConnectDbContext : DbContext
+    public class CampusConnectDbContext : IdentityDbContext<ApplicationUser>
     {
         public CampusConnectDbContext(
             DbContextOptions<CampusConnectDbContext> options)
