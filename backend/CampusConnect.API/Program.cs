@@ -1,4 +1,4 @@
-
+using CampusConnect.API.Authorization;
 using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -82,6 +82,7 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddControllers();
 
 var app = builder.Build();
+await RoleSeeder.SeedRolesAsync(app.Services);
 
 // HTTP request pipeline
 if (app.Environment.IsDevelopment())
