@@ -66,7 +66,21 @@ builder.Services.AddAuthentication(options =>
 });
 
 // Authorization
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(AuthorizationPolicies.RequireStudent, policy =>
+        policy.RequireRole(UserRoles.Student));
+
+    options.AddPolicy(AuthorizationPolicies.RequireOrganiser, policy =>
+        policy.RequireRole(UserRoles.Organiser));
+
+    options.AddPolicy(AuthorizationPolicies.RequireLecturerAdmin, policy =>
+        policy.RequireRole(UserRoles.LecturerAdmin));
+
+    options.AddPolicy(AuthorizationPolicies.RequireOrganiserOrAdmin, policy =>
+        policy.RequireRole(UserRoles.Organiser, UserRoles.LecturerAdmin));
+});
+
 builder.Services.AddScoped<TokenService>();
 
 // CORS configuration

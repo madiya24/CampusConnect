@@ -134,5 +134,15 @@ namespace CampusConnect.API.Controllers
                 roles = roles
             });
         }
+        
+        [Authorize(Policy = AuthorizationPolicies.RequireOrganiser)]
+        [HttpGet("organiser-test")]
+        public IActionResult OrganiserTest()
+        {
+            return Ok(new
+            {
+                message = "You have Organiser access!"
+            });
+        }
     }
 }
