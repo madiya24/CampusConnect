@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using CampusConnect.API.Data;
 using CampusConnect.API.Models;
+using CampusConnect.API.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -64,6 +65,7 @@ builder.Services.AddAuthentication(options =>
 
 // Authorization
 builder.Services.AddAuthorization();
+builder.Services.AddScoped<TokenService>();
 
 // CORS configuration
 builder.Services.AddCors(options =>
