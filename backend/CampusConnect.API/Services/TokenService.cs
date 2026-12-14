@@ -37,7 +37,8 @@ namespace CampusConnect.API.Services
             {
                 new Claim(ClaimTypes.NameIdentifier, user.Id),
                 new Claim(ClaimTypes.Name, user.UserName ?? ""),
-                new Claim(ClaimTypes.Email, user.Email ?? "")
+                new Claim(ClaimTypes.Email, user.Email ?? ""),
+                new Claim("FullName", user.FullName)
             };
 
             foreach (var role in userRoles)

@@ -5,6 +5,8 @@ using CampusConnect.API.Models;
 using CampusConnect.API.DTOs;
 using CampusConnect.API.Authorization;
 using CampusConnect.API.Services;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace CampusConnect.API.Controllers
 {
@@ -110,6 +112,26 @@ namespace CampusConnect.API.Controllers
                 token = token,
                 email = user.Email,
                 fullName = user.FullName
+            });
+        }
+
+        [Authorize]
+        [HttpGet("me")]
+        public IActionResult GetCurrentUser()
+        {
+            var email = User.FindFirst(ClaimTypes.Email)?.Value;
+            var fullName = User.FindFirst("FullName")?.Value;
+
+            var roles = User.FindAll(ClaimTypes.Role)
+                .Select(role => role.Value)
+                .ToList();
+
+            return Ok(new
+            {
+                message = "You are authenticated!",
+                email = email,
+                fullName = fullName,
+                roles = roles
             });
         }
     }
