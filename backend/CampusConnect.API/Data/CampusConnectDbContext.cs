@@ -14,5 +14,17 @@ namespace CampusConnect.API.Data
         }
 
         public DbSet<Event> Events { get; set; }
+        public DbSet<OrganiserRequest> OrganiserRequests { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder builder)
+        {
+            base.OnModelCreating(builder);
+
+            builder.Entity<OrganiserRequest>()
+                .HasOne(request => request.User)
+                .WithMany()
+                .HasForeignKey(request => request.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        }
     }
 }
