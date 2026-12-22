@@ -80,6 +80,101 @@ function App() {
 function Home() {
   const [showLogin, setShowLogin] = useState(false)
   const [showRegister, setShowRegister] = useState(false)
+
+  const handleRegister = async (event) => {
+    event.preventDefault()
+
+    const formData = new FormData(event.currentTarget)
+
+    const fullName = String(formData.get('fullName') || '').trim()
+    const email = String(formData.get('email') || '').trim()
+    const password = String(formData.get('password') || '')
+    const confirmPassword = String(formData.get('confirmPassword') || '')
+
+    if (password !== confirmPassword) {
+      alert('Passwords do not match.')
+      return
+    }
+
+    try {
+      const response = await fetch('http://localhost:5149/api/Auth/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          fullName,
+          email,
+          password
+        })
+      })
+
+      const data = await response.json().catch(() => null)
+
+      if (!response.ok) {
+        let errorMessage = data?.message || data?.title
+
+        if (!errorMessage && Array.isArray(data?.errors)) {
+          errorMessage = data.errors
+            .map(error => error.description || error.code || String(error))
+            .join(' ')
+        } else if (!errorMessage && data?.errors && typeof data.errors === 'object') {
+          errorMessage = Object.values(data.errors).flat().join(' ')
+        }
+
+        throw new Error(errorMessage || 'Registration failed. Please try again.')
+      }
+
+      alert(data?.message || 'Registration successful!')
+      setShowRegister(false)
+      setShowLogin(true)
+    } catch (error) {
+      alert(error.message || 'Something went wrong. Please try again.')
+    }
+  }
+
+    const handleLogin = async (event) => {
+    event.preventDefault()
+
+    const formData = new FormData(event.currentTarget)
+
+    const email = formData.get('email').trim()
+    const password = formData.get('password')
+
+    try {
+      const response = await fetch(
+        'http://localhost:5149/api/Auth/login',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            email,
+            password
+          })
+        }
+      )
+
+      const data = await response.json().catch(() => null)
+
+      if (!response.ok) {
+        throw new Error(
+          data?.message || 'Login failed. Please check your details.'
+        )
+      }
+
+      localStorage.setItem('token', data.token)
+
+      alert('Welcome back, ' + data.fullName + '!')
+
+      setShowLogin(false)
+
+    } catch (error) {
+      alert(error.message)
+    }
+  }
+
   return (
     
     
@@ -466,20 +561,24 @@ function Home() {
             Sign in to your CampusConnect account.
           </p>
 
-          <form>
+          <form onSubmit={handleLogin}>
 
             <label>Email Address</label>
 
             <input
               type="email"
+              name="email"
               placeholder="Enter your email"
+              required
             />
 
             <label>Password</label>
 
             <input
               type="password"
+              name="password"
               placeholder="Enter your password"
+              required
             />
 
             <button
@@ -534,34 +633,44 @@ function Home() {
         Join the CampusConnect community.
       </p>
 
-      <form>
+      <form onSubmit={handleRegister}>
 
         <label>Full Name</label>
 
         <input
           type="text"
+          name="fullName"
           placeholder="Enter your full name"
+          required
         />
 
         <label>Student Email</label>
 
         <input
           type="email"
+          name="email"
           placeholder="Enter your student email"
+          required
         />
 
         <label>Password</label>
 
         <input
           type="password"
+          name="password"
           placeholder="Create a password"
+          minLength={8}
+          required
         />
 
         <label>Confirm Password</label>
 
         <input
           type="password"
+          name="confirmPassword"
           placeholder="Confirm your password"
+          minLength={8}
+          required
         />
 
         <button
