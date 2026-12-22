@@ -1,3 +1,4 @@
+
 using CampusConnect.API.Authorization;
 using System.Security.Claims;
 using System.Text;
@@ -43,7 +44,6 @@ builder.Services.AddAuthentication(options =>
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
     options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
 })
-
 .AddJwtBearer(options =>
 {
     options.TokenValidationParameters = new TokenValidationParameters
@@ -96,6 +96,7 @@ builder.Services.AddCors(options =>
 
 // Controllers and Swagger
 builder.Services.AddEndpointsApiExplorer();
+
 builder.Services.AddSwaggerGen(options =>
 {
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
@@ -123,10 +124,19 @@ builder.Services.AddSwaggerGen(options =>
         }
     });
 });
+
 builder.Services.AddControllers();
 
 var app = builder.Build();
+
+// Seed roles
 await RoleSeeder.SeedRolesAsync(app.Services);
+
+// Create test administrator only in Development
+if (app.Environment.IsDevelopment())
+{
+    await AdminSeeder.SeedAdminAsync(app.Services);
+}
 
 // HTTP request pipeline
 if (app.Environment.IsDevelopment())
